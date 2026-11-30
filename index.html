@@ -1527,6 +1527,8 @@ background: var(--red);
 border: 1.5px solid var(--bg);
 }
 .bell-pop {
+max-height: 70vh;
+overflow-y: auto;
 position: absolute;
 top: 38px;
 right: 10px;
@@ -1547,6 +1549,8 @@ margin-bottom: 4px;
 }
 .bell-it {
 display: block;
+white-space: pre-line;
+word-break: break-word;
 width: 100%;
 text-align: left;
 padding: 8px 2px;
@@ -3749,7 +3753,7 @@ const MANUAL_ITEMS = [
     "2026-11-25 | https://www.instagram.com/reel/DgJ1jEbt0-h/ |  | Shorts | 아이브 | IVE ෆ POP MART ",
     
     // 트위터
-    "2026-11-29 | https://x.com/MnetMAMA/status/2127054583608525061 |  | Twitter | 아이브 | [#2026MAMA] #IVE'S TROPHY MOMENT🏆✨\n\n🏆 BEST FEMALE GROUP\n🏆 BEST SONG TOP 10\n\nMOVE THE STARS,\nA MUSIC INTERSTELLAR\n2026 MAMA AWARDS",
+    "2026-11-26 | https://x.com/MnetMAMA/status/2127054583608525061 |  | Twitter | 아이브 | [#2026MAMA] #IVE'S TROPHY MOMENT🏆✨\n\n🏆 BEST FEAMLE GROUP\n🏆 BEST SONG TOP 10\n\nMOVE THE STARS,\nA MUSIC INTERSTELLAR\n2026 MAMA AWARDS",
     "2026-11-24 | https://x.com/IVEstarship/status/2125167552410042386 |  | Twitter | 아이브,리즈 | Let's DIVE 💘",
     "2026-11-24 | https://x.com/berriz_official/status/2125123249780490507 |  | Twitter | 리즈 | IVE가 직접 고른 <DIVE 캐꾸대회> 수상작 발표 🎉\nSUPER BLUE’s PICK의 주인공은?🦸‍♀️\n\n지금 베리즈 IVE 커뮤니티를 방문해\nIVE가 직접 작성한 한줄평도 확인해 보세요!\n\n👉berriz.to/DIVECABINET",
     "2024-05-20 | https://x.com/melon/status/1792421168844259535 |  | Twitter | 리즈 | 리즈 “애기”의 볼콕 밸런스게임🐱👈\n#IVE 와 함께한 영상 통화 현장을 확인해보세요🩷\n\n👉 kko.to/BTcszeum7k",
@@ -8041,6 +8045,12 @@ function renderBell() {
     catch (e) { }
     $("bellDot").hidden =
         !bellItems.length || seen === String(bellItems[0].date);
+    const bellText = (v) => {
+        if (v.title && String(v.title).trim())
+            return v.title;
+        const caps = (v.captions || []).filter(Boolean).join("\n");
+        return caps || v.content || "";
+    };
     const lab = (v) => {
         const c = (v.cats || [])[0] || "";
         return TAB_LABELS[c] || c || "NEW";
@@ -8049,7 +8059,7 @@ function renderBell() {
         '<div class="bell-h">🔔 NEW</div>' +
             (bellItems.length
                 ? bellItems
-                    .map((v, i) => `<button class="bell-it" data-bk="${i}"><b>${esc(lab(v))}</b>${esc(v.title || "")}<i>${fmtDate(v.date)}</i></button>`)
+                    .map((v, i) => `<button class="bell-it" data-bk="${i}"><b>${esc(lab(v))}</b>${esc(bellText(v))}<i>${fmtDate(v.date)}</i></button>`)
                     .join("")
                 : '<div class="bell-it" style="color:var(--muted)">아직 새 소식이 없어요</div>');
 }
