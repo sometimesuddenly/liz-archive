@@ -5989,7 +5989,7 @@ const toSec = (iso) => {
     const m = iso.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
     return (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0);
 };
-const SCHEDULE_CATS = ["MAGAZINE", "POP-UP", "AD", "MC", "etc.(일정)", "Recording"];
+const SCHEDULE_CATS = ["MAGAZINE", "POP-UP", "AD", "MC", "etc.(일정)",　"자체컨텐츠", "Recording"];
 const VIEW_CATS = ["COVER", "Shorts", "Challenge", "IVE"];
 let viewCtxHide = false;
 const hideViews = (v) => viewCtxHide ||
