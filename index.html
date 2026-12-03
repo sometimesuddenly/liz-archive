@@ -7745,16 +7745,38 @@ async function load() {
         const yt = await ytData();
         const results = [
             {
-                items: ALL_IDS.filter((id) => yt[id]).map((id) => ({
-                    id,
-                    contentDetails: { duration: yt[id].duration },
-                    statistics: { viewCount: yt[id].viewCount },
-                    snippet: {
-                        title: yt[id].title,
-                        publishedAt: yt[id].publishedAt,
-                        thumbnails: { maxres: { url: yt[id].thumb } },
-                    },
-                })),
+                // videos.json에 없는 영상도 목록에 표시
+items: ALL_IDS.map((id) => {
+    const cached = yt[id];
+
+    if (cached) {
+        return {
+            id,
+            contentDetails: { duration: cached.duration },
+            statistics: { viewCount: cached.viewCount },
+            snippet: {
+                title: cached.title,
+                publishedAt: cached.publishedAt,
+                thumbnails: { maxres: { url: cached.thumb } },
+            },
+        };
+    }
+
+    return {
+        id,
+        contentDetails: { duration: "PT0S" },
+        statistics: { viewCount: 0 },
+        snippet: {
+            title: INLINE_TITLE[id] || "IVE 자체 콘텐츠",
+            publishedAt: INLINE_DATE[id] || "2000-01-01T00:00:00Z",
+            thumbnails: {
+                maxres: {
+                    url: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+                },
+            },
+        },
+    };
+}),
             },
         ];
         for (const data of results) {
@@ -7792,6 +7814,9 @@ async function load() {
             });
 
             // 자체컨텐츠 영상 분류 확인
+                        });
+                    }
+                    const MANUAL_PARSED = MANUAL_ITEMS.map(parseManual)
             console.log(
                 "자체컨텐츠 영상:",
                 videos.filter(v => v.cats.includes("자체컨텐츠"))
