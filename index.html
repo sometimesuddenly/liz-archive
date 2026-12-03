@@ -7813,25 +7813,23 @@ items: ALL_IDS.map((id) => {
                 });
             });
 
-            // 자체컨텐츠 영상 분류 확인
-                    }
-                    const MANUAL_PARSED = MANUAL_ITEMS.map(parseManual)
             console.log(
                 "자체컨텐츠 영상:",
                 videos.filter(v => v.cats.includes("자체컨텐츠"))
             );
 
             console.log(
-    "추가한 영상 ID:",
-    CATEGORIES["자체컨텐츠"]?.parsed
-);
+               "추가한 영상 ID:",
+              CATEGORIES["자체컨텐츠"]?.parsed
+            );
 
-console.log(
-    "불러온 전체 영상:",
-    videos.map(v => v.id)
-);
+            console.log(
+                "불러온 전체 영상:",
+                videos.map(v => v.id)
+            );
 
         const MANUAL_PARSED = MANUAL_ITEMS.map(parseManual);
+        
         const manualYtId = (m) => {
             const mm = String(m.url || "").match(/(?:youtu\.be\/|youtube\.com\/(?:shorts\/|watch\?v=|embed\/|live\/))([\w-]{11})/);
             return mm ? mm[1] : null;
