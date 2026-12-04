@@ -3562,6 +3562,11 @@ const CATEGORIES = {
 
         ],
     },
+    "PROMOTION": {
+        ids: [
+            "https://youtu.be/영상ID | 아이브",
+        ],
+    },
     "자체컨텐츠": {
         ids: [
             "https://youtu.be/aA-WbQb8Azs | 아이브 | board=1 2 3 IVE",
@@ -5795,45 +5800,18 @@ const HOME_SECTIONS = [
     },
     {
         title: "IVE",
-        cats: ["자체컨텐츠", "ALBUM", "Recording", "etc.(일정)"],
-        tabs: ["자체컨텐츠", "ALBUM", "Recording", "etc."],
+        cats: ["자체컨텐츠", "PROMOTION", "ALBUM", "Recording", "etc.(일정)"],
+        tabs: ["자체컨텐츠", "PROMOTION", "ALBUM", "Recording", "etc."],
         sort: "date",
     },
 ];
 const TAB_ORDER = [
-    "전체",
-    "세로 직캠",
-    "가로 직캠",
-    "COVER",
-    "TV",
-    "WEB",
-    "RADIO",
-    "NYANG LOG",
-    "IVE LOG",
-    "ASMR",
-    "LIVE",
-    "L(IVE)",
-    "SOLO",
-    "OST",
-    "Special Collaboration",
-    "Lyrics",
-    "Shorts",
-    "Challenge",
-    "IVE",
-    "MAGAZINE",
-    "POP-UP",
-    "AD",
-    "MC",
-    "ALBUM",
-    "자체컨텐츠",
-    "Recording",
-    "etc.(일정)",
-    "Berriz",
-    "DAUM CAFE",
-    "Naver Blog",
-    "Instagram",
-    "Twitter",
-    "Membership",
+    "전체", "세로 직캠", "가로 직캠", "COVER", "TV", "WEB", "RADIO", "NYANG LOG", "IVE LOG", "ASMR",
+    "LIVE", "L(IVE)", "SOLO", "OST", "Special Collaboration", "Lyrics",
+    "Shorts", "Challenge", "IVE",
+    "MAGAZINE", "POP-UP", "AD", "MC",
+    "ALBUM", "PROMOTION", "자체컨텐츠", "Recording", "etc.(일정)",
+    "Berriz", "DAUM CAFE", "Naver Blog", "Instagram", "Twitter", "Membership",
     "PHOTO",
 ];
 const FLAT_ALBUM_TABS = [
@@ -5942,6 +5920,10 @@ const SUB_FILTERS = {
     "ALBUM": {
         by: "board",
         opts: [{ k: "DANCE PRACTICE" }, { k: "Performance Video" }, { k: "Behind" }, { k: "MV Behind" }, { k: "PHOTOSHOOT" }, { k: "MV Reaction" }, { k: "Cheering Guide" }],
+    },
+    "PROMOTION": {
+        by: "board",
+        opts: [{ k: "Concept Photo" }, { k: "Trailer" }, { k: "MV" }],
     },
 
 };
