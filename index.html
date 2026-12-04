@@ -6654,6 +6654,11 @@ const saveFpins = () => {
     }
     catch (e) { }
 };
+// 탭별 멤버 필터 버튼 (여기 없는 탭은 원래 멤버 버튼 그대로)
+const TAB_MEMBERS = {
+    " ALBUM": ["ELEVEN", "LOVE DIVE", "After LIKE", "I've IVE", "WAVE", "I'VE MINE", "IVE SWITCH", "ALIVE", "IVE EMPATHY", "Be Alright", "IVE SECRET", "REVIVE+", "LUCID DREAM", "Looks Can Kill"],
+};
+const memListFor = (name) => TAB_MEMBERS[name] || MEMBER_LIST;
 const hideMemFor = (name) => !!(scope && scope.hideMembers) ||
     name === "SOLO" ||
     name === "ASMR" ||
@@ -6698,7 +6703,7 @@ function renderFilters(name) {
     const out = [
         ...(hideMem
             ? []
-            : MEMBER_LIST.filter((m) => fpins.includes("m:" + m)).map((m) => chip("m", m, m))),
+            : memListFor(name).filter((m) => fpins.includes("m:" + m)).map((m) => chip("m", m, m))),
         ...cats
             .filter((c) => fpins.includes("c:" + c))
             .map((c) => chip("c", c, TAB_LABELS[c] || c)),
@@ -6724,7 +6729,7 @@ function renderFilters(name) {
         ? '<div class="fp-hint">고정할 항목을 누르세요. 고정한 항목은 검색창 아래에 계속 보여요. (다시 누르면 해제)</div>'
         : ""}${hideMem
         ? ""
-        : sec("멤버", MEMBER_LIST.map((m) => chip("m", m, m)))}${sec("카테고리", cats.map((c) => chip("c", c, TAB_LABELS[c] || c)))}${sec("연도", FILTER_YEARS.map((y) => chip("y", y, y + "년")))}${subHtml ? sec("세부", [subHtml]) : ""}`;
+        : sec("멤버", memListFor(name).map((m) => chip("m", m, m)))}${sec("카테고리", cats.map((c) => chip("c", c, TAB_LABELS[c] || c)))}${sec("연도", FILTER_YEARS.map((y) => chip("y", y, y + "년")))}${subHtml ? sec("세부", [subHtml]) : ""}`;
 }
 function filterClick(e) {
     if (e.target.closest("[data-fedit]")) {
