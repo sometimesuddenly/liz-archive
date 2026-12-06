@@ -3437,7 +3437,7 @@ const CATEGORIES = {
             "https://youtu.be/YBNGZWGUGCs | 레이,리즈",
         ],
         },
-    "ALBUM": {
+    "BEHIND": {
         ids: [
             "https://youtu.be/D0kFwU4yVhw | 아이브 | board=Cheering Guide",
             "https://youtu.be/6Hw_HdW4MLo | 아이브 | board=MV Reaction",
@@ -3561,6 +3561,11 @@ const CATEGORIES = {
             "https://youtu.be/XiZyCiqW4_M | 아이브 | board=Behind",
             "https://youtu.be/OurWoiIWEr8 | 아이브 | board=Performance Video",
 
+
+        ],
+    },
+    "CONCEPT PHOTO": {
+        ids: [
             "https://youtu.be/4vzQRpBY6lI | 아이브 | board=Trailer",
             "https://youtu.be/92GyDTd3AZk | 아이브 | board=MV",
             "https://youtu.be/jibz3MwJpj8 | 아이브 | board=Trailer",
@@ -3608,11 +3613,6 @@ const CATEGORIES = {
             "https://youtu.be/Y8JFxS1HlDo | LOVE DIVE | board=MV",
             "https://youtu.be/XfEZzUtdINI | ELEVEN | board=MV",
             "https://youtu.be/--FmExEAsM8 | ELEVEN | board=MV",
-
-        ],
-    },
-    "CONCEPT PHOTO": {
-        ids: [
 
    
         ],
@@ -5972,8 +5972,8 @@ const HOME_SECTIONS = [
     },
     {
         title: "IVE",
-        cats: ["자체컨텐츠", "CONCEPT PHOTO", "ALBUM", "Recording", "etc.(일정)"],
-        tabs: ["자체컨텐츠", "CONCEPT PHOTO", "ALBUM", "Recording", "etc."],
+        cats: ["자체컨텐츠", "CONCEPT PHOTO", "BEHIND", "Recording", "etc.(일정)"],
+        tabs: ["자체컨텐츠", "CONCEPT PHOTO", "BEHIND", "Recording", "etc."],
         sort: "date",
     },
 ];
@@ -5982,7 +5982,7 @@ const TAB_ORDER = [
     "LIVE", "L(IVE)", "SOLO", "OST", "Special Collaboration", "Lyrics",
     "Shorts", "Challenge", "IVE",
     "MAGAZINE", "POP-UP", "AD", "MC",
-    "ALBUM", "CONCEPT PHOTO", "자체컨텐츠", "Recording", "etc.(일정)",
+    "BEHIND", "CONCEPT PHOTO", "자체컨텐츠", "Recording", "etc.(일정)",
     "Berriz", "DAUM CAFE", "Naver Blog", "Instagram", "Twitter", "Membership",
     "PHOTO",
 ];
@@ -6089,13 +6089,13 @@ const SUB_FILTERS = {
         opts: [{ k: "1 2 3 IVE" }, { k: "ARCH·IVE" }, { k: "IVE Anniversary" }, { k: "Special Clip" }, { k: "IVE OFF" }],
     },
 
-    "ALBUM": {
+    "BEHIND": {
         by: "board",
-        opts: [{ k: "DANCE PRACTICE" }, { k: "Performance Video" }, { k: "Behind" }, { k: "MV Behind" }, { k: "PHOTOSHOOT" }, { k: "MV Reaction" }, { k: "Cheering Guide" }, { k: "Trailer" }, { k: "MV" }],
+        opts: [{ k: "DANCE PRACTICE" }, { k: "Performance Video" }, { k: "Behind" }, { k: "MV Behind" }, { k: "PHOTOSHOOT" }, { k: "MV Reaction" }, { k: "Cheering Guide" }],
     },
     "CONCEPT PHOTO": {
         by: "board",
-        opts: [{ k: "Concept Photo" }],
+        opts: [{ k: "Concept Photo" }, { k: "Trailer" }, { k: "MV" }],
     },
 
 };
@@ -6810,7 +6810,7 @@ const saveFpins = () => {
 };
 // 탭별 멤버 필터 버튼 (여기 없는 탭은 원래 멤버 버튼 그대로)
 const TAB_MEMBERS = {
-    " ALBUM": ["ELEVEN", "LOVE DIVE", "After LIKE", "I've IVE", "WAVE", "I'VE MINE", "IVE SWITCH", "ALIVE", "IVE EMPATHY", "Be Alright", "IVE SECRET", "REVIVE+", "LUCID DREAM", "Looks Can Kill"],
+    " BEHIND": ["ELEVEN", "LOVE DIVE", "After LIKE", "I've IVE", "WAVE", "I'VE MINE", "IVE SWITCH", "ALIVE", "IVE EMPATHY", "Be Alright", "IVE SECRET", "REVIVE+", "LUCID DREAM", "Looks Can Kill"],
 };
 const memListFor = (name) => TAB_MEMBERS[name] || MEMBER_LIST;
 const hideMemFor = (name) => !!(scope && scope.hideMembers) ||
