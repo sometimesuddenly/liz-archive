@@ -8329,10 +8329,10 @@ items: ALL_IDS.map((id) => {
         // 클립 c를 부모 p 밑에 붙이기
         const attach = (p, c) => {
             p.subs = p.subs || [];
-            const otherCats = (c.cats || []).filter((k) => k !== "TV");
+            const otherCats = (c.cats || []).filter((k) => !(p.cats || []).includes(k));
             if (otherCats.length) {
                 // COVER 등 다른 카테고리에도 있는 영상: 토글엔 복제본, 원본은 그 카테고리에 남김
-                p.subs.push({ ...c, cats: ["TV"] });
+                p.subs.push({ ...c, cats: (c.cats || []).filter((k) => (p.cats || []).includes(k)) });
                 c.cats = otherCats;
                 c.album = null;
                 c.date = c.pubDate || c.date;
@@ -8344,9 +8344,9 @@ items: ALL_IDS.map((id) => {
         Object.keys(SUBLIST).forEach((folder) => {
             const target = SUBLIST[folder];
             const pid = ytId(target);
-            if (pid) {
-                // 유튜브 영상 밑으로: 날짜 상관없이 폴더 클립 전부
-                const p = videos.find((v) => v.id === pid || ytId(v.url || "") === pid);
+            if (pid || target.startsWith("http")) {
+                // 링크로 지정한 게시물 밑으로: 날짜 상관없이 폴더 클립 전부
+                const p = videos.find((v) => (pid && (v.id === pid || ytId(v.url || "") === pid)) || v.url === target);
                 if (!p) return; // 그 영상이 사이트에 없으면 폴더 그대로
                 if (p.album === folder) p.album = "";
                 videos.filter((v) => v.album === folder && v !== p).forEach((c) => attach(p, c));
