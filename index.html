@@ -6867,6 +6867,9 @@ const saveFpins = () => {
     }
     catch (e) { }
 };
+const TAB_MEMBERS = {
+    "ALBUM": ["아이브", "리즈"],
+};
 // ===== 앨범 필터 (era=) =====
 // 버튼에 보일 앨범 이름 (적은 순서대로 버튼이 보여요)
 const ERA_LIST = ["ELEVEN", "LOVE DIVE", "After LIKE", "I'VE IVE", "I'VE MINE", "IVE SWITCH", "IVE EMPATHY", "IVE SECRET", "REVIVE+", "Looks Can Kill"];
@@ -6877,6 +6880,7 @@ const TAB_ERAS = {
 };
 const eraListFor = (name) => TAB_ERAS[name] || [];
 const passEra = (v, name) => !eraFilter.length || !TAB_ERAS[name] || eraFilter.includes(v.era);
+const memListFor = (name) => TAB_MEMBERS[name] || MEMBER_LIST;
 const hideMemFor = (name) => !!(scope && scope.hideMembers) ||
     name === "SOLO" ||
     name === "ASMR" ||
