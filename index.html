@@ -6158,6 +6158,7 @@ const SUB_FILTERS = {
     },
 };    
 let subFilter = [];
+let eraFilter = [];
 const platKey = (v) => ["YouTube", "Berriz", "bubble"].includes(v.platform)
     ? v.platform
     : "V LIVE";
@@ -6866,11 +6867,16 @@ const saveFpins = () => {
     }
     catch (e) { }
 };
-// 탭별 멤버 필터 버튼 (여기 없는 탭은 원래 멤버 버튼 그대로)
-const TAB_MEMBERS = {
-    " BEHIND": ["ELEVEN", "LOVE DIVE", "After LIKE", "I've IVE", "WAVE", "I'VE MINE", "IVE SWITCH", "ALIVE", "IVE EMPATHY", "Be Alright", "IVE SECRET", "REVIVE+", "LUCID DREAM", "Looks Can Kill"],
+// ===== 앨범 필터 (era=) =====
+// 버튼에 보일 앨범 이름 (적은 순서대로 버튼이 보여요)
+const ERA_LIST = ["ELEVEN", "LOVE DIVE", "After LIKE", "I'VE IVE", "I'VE MINE", "IVE SWITCH", "IVE EMPATHY", "IVE SECRET", "REVIVE+", "Looks Can Kill"];
+// 앨범 필터를 쓸 탭
+const TAB_ERAS = {
+    BEHIND: ERA_LIST,
+    ALBUM: ERA_LIST,
 };
-const memListFor = (name) => TAB_MEMBERS[name] || MEMBER_LIST;
+const eraListFor = (name) => TAB_ERAS[name] || [];
+const passEra = (v, name) => !eraFilter.length || !TAB_ERAS[name] || eraFilter.includes(v.era);
 const hideMemFor = (name) => !!(scope && scope.hideMembers) ||
     name === "SOLO" ||
     name === "ASMR" ||
@@ -6908,7 +6914,9 @@ function renderFilters(name) {
             ? memberFilter.includes(val)
             : t === "c"
                 ? catFilter.includes(val)
-                : yearFilter.includes(val);
+                : t === "a"
+                    ? eraFilter.includes(val)
+                    : yearFilter.includes(val);
         const pinned = fpins.includes(k);
         return `<button class="mchip${t === "m" ? "" : " tg"}${on ? " on" : ""}${fEdit ? " editing" : ""}${fEdit && pinned ? " pinned" : ""}" data-f="${t}" data-v="${esc(val)}"${t === "m" ? ` style="--c:${MEMBER_COLORS[val]}"` : ""}>${fEdit && pinned ? "📌 " : ""}${esc(label)}</button>`;
     };
@@ -6920,12 +6928,14 @@ function renderFilters(name) {
             .filter((c) => fpins.includes("c:" + c))
             .map((c) => chip("c", c, TAB_LABELS[c] || c)),
         ...FILTER_YEARS.filter((y) => fpins.includes("y:" + y)).map((y) => chip("y", y, y + "년")),
+        ...eraListFor(name).filter((a) => fpins.includes("a:" + a)).map((a) => chip("a", a, a)),
     ];
     $("memf").innerHTML = out.join("");
     $("memf").hidden = !out.length;
     const n = (hideMem ? 0 : memberFilter.length) +
         catFilter.length +
         yearFilter.length +
+        (TAB_ERAS[name] ? eraFilter.length : 0) +
         (subHtml ? subFilter.length : 0);
     $("fcnt").hidden = !n;
     $("fcnt").textContent = n;
@@ -6941,7 +6951,7 @@ function renderFilters(name) {
         ? '<div class="fp-hint">고정할 항목을 누르세요. 고정한 항목은 검색창 아래에 계속 보여요. (다시 누르면 해제)</div>'
         : ""}${hideMem
         ? ""
-        : sec("멤버", memListFor(name).map((m) => chip("m", m, m)))}${sec("카테고리", cats.map((c) => chip("c", c, TAB_LABELS[c] || c)))}${sec("연도", FILTER_YEARS.map((y) => chip("y", y, y + "년")))}${subHtml ? sec("세부", [subHtml]) : ""}`;
+        : sec("멤버", memListFor(name).map((m) => chip("m", m, m)))}${sec("카테고리", cats.map((c) => chip("c", c, TAB_LABELS[c] || c)))}${sec("연도", FILTER_YEARS.map((y) => chip("y", y, y + "년")))}${sec("앨범", eraListFor(name).map((a) => chip("a", a, a)))}${subHtml ? sec("세부", [subHtml]) : ""}`;
 }
 function filterClick(e) {
     if (e.target.closest("[data-fedit]")) {
@@ -6952,6 +6962,7 @@ function filterClick(e) {
         memberFilter = [];
         catFilter = [];
         yearFilter = [];
+        eraFilter = [];
         subFilter = [];
         return renderList();
     }
@@ -6975,7 +6986,7 @@ function filterClick(e) {
         saveFpins();
         return renderFilters();
     }
-    const arr = t === "m" ? memberFilter : t === "c" ? catFilter : yearFilter;
+    const arr = t === "m" ? memberFilter : t === "c" ? catFilter : t === "a" ? eraFilter : yearFilter;
     const i = arr.indexOf(val);
     if (i > -1)
         arr.splice(i, 1);
@@ -7040,6 +7051,7 @@ function renderList() {
     let items = videos.filter((v) => inBase(v, name) &&
         passCat(v, name) &&
         passYear(v) &&
+        passEra(v, name) &&
         passSub(v, name) &&
         (!memberFilter.length ||
             (memberFilter.length === 1 && memberFilter[0] === "리즈"
@@ -7250,6 +7262,7 @@ function lsSnap() {
         mf: [...memberFilter],
         cf: [...catFilter],
         yf: [...yearFilter],
+        ef: [...eraFilter],
         sf: [...subFilter],
     };
 }
@@ -7276,6 +7289,7 @@ window.addEventListener("popstate", (e) => {
     memberFilter = s.mf || [];
     catFilter = s.cf || [];
     yearFilter = s.yf || [];
+    eraFilter = s.ef || [];
     subFilter = s.sf || [];
     $("search").value = query;
     renderTabs();
@@ -7409,6 +7423,7 @@ document.addEventListener("click", (e) => {
         memberFilter = [];
         catFilter = [];
         yearFilter = [];
+        eraFilter = [];
         $("search").value = "";
         tab = Math.max(0, tabList().indexOf(name));
         location.hash = "list";
@@ -7434,6 +7449,7 @@ document.addEventListener("click", (e) => {
         memberFilter = [];
         catFilter = [];
         yearFilter = [];
+        eraFilter = [];
         $("search").value = "";
         if (scope && scope.openTab) {
             const idx = tabList().indexOf(scope.openTab);
@@ -8479,6 +8495,14 @@ items: ALL_IDS.map((id) => {
         });
         videos.forEach((v) => v.subs && v.subs.sort((a, b) => (b.sec || 0) - (a.sec || 0))); // 토글 안 클립: 긴 영상 먼저
         for (let i = videos.length - 1; i >= 0; i--) if (videos[i]._sub) videos.splice(i, 1);
+    }
+        {
+        // 앨범 필터: 줄에 쓴 | era=앨범명 | 을 읽어서 붙이기
+        const eraOf = (raw) => { const m = String(raw).match(/\|\s*era\s*=\s*([^|]+)/i); return m ? m[1].trim() : null; };
+        const ERA = {};
+        Object.values(CATEGORIES).forEach((c) => (c.ids || []).forEach((raw) => { const e = eraOf(raw); if (e) ERA[extractId(String(raw).split("|")[0].trim())] = e; }));
+        MANUAL_ITEMS.forEach((raw, i) => { const e = eraOf(raw); if (e) ERA["manual" + i] = e; });
+        videos.forEach((v) => { if (ERA[v.id]) v.era = ERA[v.id]; (v.subs || []).forEach((x) => { if (ERA[x.id]) x.era = ERA[x.id]; }); });
     }
         $("status").remove();
         renderHome();
