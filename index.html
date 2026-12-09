@@ -6401,7 +6401,7 @@ const SUB_FILTERS = {
         opts: [{ k: "From. IVE" }, { k: "IVE TALK" }],
     },
     Berriz: { by: "board", opts: [{ k: "From. IVE" }, { k: "EVENT" }] },
-    AD: { by: "board", opts: [{ k: "LIZ" }, { k: "IVE" }] },
+    AD: { by: "board", hideChips: true, opts: [{ k: "LIZ" }, { k: "IVE" }] },
     Instagram: {
         by: "board",
         opts: [{ k: "liz.yeyo" }, { k: "story" }, { k: "ivestarship" }, { k: "기타" }],
@@ -6462,7 +6462,7 @@ function renderSub(name) {
     const c = subCfg(name), el = $("subf");
     el.hidden = true;
     el.innerHTML = "";
-    return c
+    return c && !c.hideChips
         ? c.opts
             .map((o) => `<button class="mchip tg${subFilter.includes(o.k) ? " on" : ""}" data-f="s" data-v="${esc(o.k)}">${esc(o.k)}</button>`)
             .join("")
