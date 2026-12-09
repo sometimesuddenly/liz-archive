@@ -6658,8 +6658,8 @@ Object.values(CATEGORIES).forEach((c) => {
 });
 const INLINE_MEMBERS = {}, INLINE_PLATFORM = {}, INLINE_ALBUM = {}, INLINE_LYRICS = {}, INLINE_DATE = {}, INLINE_TITLE = {}, INLINE_BOARD = {};
 Object.values(CATEGORIES).forEach((c) => c.parsed.forEach((p) => {
-    if (p.members)
-        INLINE_MEMBERS[p.id] = p.members;
+    if (p.members) // 같은 링크가 여러 번 있으면 멤버를 합침
+        INLINE_MEMBERS[p.id] = [...new Set([...(INLINE_MEMBERS[p.id] || []), ...p.members])];
     if (p.platform)
         INLINE_PLATFORM[p.id] = p.platform;
     if (p.album)
@@ -6670,8 +6670,8 @@ Object.values(CATEGORIES).forEach((c) => c.parsed.forEach((p) => {
         INLINE_DATE[p.id] = p.date;
     if (p.title)
         INLINE_TITLE[p.id] = p.title;
-    if (p.board)
-        INLINE_BOARD[p.id] = p.board;
+    if (p.board) // 같은 링크가 여러 번 있으면 board를 합침
+        INLINE_BOARD[p.id] = [...new Set([...String(INLINE_BOARD[p.id] || "").split(","), ...String(p.board).split(",")].map((b) => b.trim()).filter(Boolean))].join(",");
 }));
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const fmtViews = (n) => "조회수 " +
@@ -6718,7 +6718,7 @@ const shownMem = (v) => {
     const c = v.cats || [];
     const asmrHide = c.includes("ASMR") && (c.length === 1 || inAsmrView());
     const mem = hideTags() || asmrHide || v.hidetags ? [] : v.members || [];
-    return v.era ? [...mem, v.era] : mem; // 앨범명(era=)도 멤버 태그 옆에 표시
+    return v.era ? [...mem, ...String(v.era).split(",")] : mem; // 앨범명(era=)도 멤버 태그 옆에 표시
 };
 const PIN_KEY = "pinnedVideos";
 const pinnedSet = new Set();
@@ -6841,7 +6841,7 @@ function cardBase(v, free, normal) {
         <div class="info">${fmtD(v)}</div>
         ${shownMem(v).length
             ? `<div class="mem">${shownMem(v)
-                .map((m) => `<span style="background:${MEMBER_COLORS[m] || (m === v.era ? ERA_COLOR : "#ddd")}">${m}</span>`)
+                .map((m) => `<span style="background:${MEMBER_COLORS[m] || (String(v.era || "").split(",").includes(m) ? ERA_COLOR : "#ddd")}">${m}</span>`)
                 .join("")}</div>`
             : ""}
       </a>`;
@@ -6871,7 +6871,7 @@ function cardBase(v, free, normal) {
       <div class="info pinrow igrow">${fmtD(v)}</div>
       ${shownMem(v).length
             ? `<div class="mem">${shownMem(v)
-                .map((m) => `<span style="background:${MEMBER_COLORS[m] || (m === v.era ? ERA_COLOR : "#ddd")}">${m}</span>`)
+                .map((m) => `<span style="background:${MEMBER_COLORS[m] || (String(v.era || "").split(",").includes(m) ? ERA_COLOR : "#ddd")}">${m}</span>`)
                 .join("")}</div>`
             : ""}
     </a>`;
@@ -6922,7 +6922,7 @@ function cardBase(v, free, normal) {
       <div class="info pinrow">${v.views !== null && !hideViews(v) ? fmtViews(v.views) + "<br>" : ""}${""}${fmtD(v)}${isCafeC && cmtN(v) ? " • 댓글 " + cmtN(v) : ""}</div>
       ${shownMem(v).length
         ? `<div class="mem">${shownMem(v)
-            .map((m) => `<span style="background:${MEMBER_COLORS[m] || (m === v.era ? ERA_COLOR : "#ddd")}">${m}</span>`)
+            .map((m) => `<span style="background:${MEMBER_COLORS[m] || (String(v.era || "").split(",").includes(m) ? ERA_COLOR : "#ddd")}">${m}</span>`)
             .join("")}</div>`
         : ""}
     </a>`;
@@ -7239,7 +7239,7 @@ const TAB_ERAS = {
 };
 const ERA_COLOR = "#e8dccb";
 const eraListFor = (name) => TAB_ERAS[name] || [];
-const passEra = (v, name) => !eraFilter.length || !TAB_ERAS[name] || eraFilter.includes(v.era);
+const passEra = (v, name) => !eraFilter.length || !TAB_ERAS[name] || eraFilter.some((e) => String(v.era || "").split(",").includes(e));
 const memListFor = (name) => TAB_MEMBERS[name] || MEMBER_LIST;
 const hideMemFor = (name) => !!(scope && scope.hideMembers) ||
     name === "SOLO" ||
@@ -8848,7 +8848,7 @@ items: ALL_IDS.map((id) => {
         // 앨범 필터: 줄에 쓴 | era=앨범명 | 을 읽어서 붙이기
         const eraOf = (raw) => { const m = String(raw).match(/\|\s*era\s*=\s*([^|]+)/i); return m ? m[1].trim() : null; };
         const ERA = {};
-        Object.values(CATEGORIES).forEach((c) => (c.ids || []).forEach((raw) => { const e = eraOf(raw); if (e) ERA[extractId(String(raw).split("|")[0].trim())] = e; }));
+        Object.values(CATEGORIES).forEach((c) => (c.ids || []).forEach((raw) => { const e = eraOf(raw); if (e) { const id = extractId(String(raw).split("|")[0].trim()); ERA[id] = [...new Set([...String(ERA[id] || "").split(","), e].filter(Boolean))].join(","); }}));
         MANUAL_ITEMS.forEach((raw, i) => { const e = eraOf(raw); if (e) ERA["manual" + i] = e; });
         videos.forEach((v) => { if (ERA[v.id]) v.era = ERA[v.id]; (v.subs || []).forEach((x) => { if (ERA[x.id]) x.era = ERA[x.id]; }); });
     }
