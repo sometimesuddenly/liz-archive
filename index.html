@@ -2777,6 +2777,7 @@ const CATEGORIES = {
             "https://youtu.be/9jTtTgcdMgs",
             "https://youtu.be/1XUwjfbBAJM",
             "https://youtu.be/REn_Imi0A28",
+            "https://youtu.be/bEMl2omU9Nc",
         ],
     },
     "NYANG LOG": {
@@ -4477,6 +4478,9 @@ const LYRICS_TYPE_OF = {};
 const ALBUM_OF = {};
 const MANUAL_ITEMS = [
     // 새로운 거 추가
+    "2026-12-11 | https://x.com/IVEstarship/status/2131373204199579812 |  | Twitter | 아이브 | [📸]\n261211 PUBG UNITED 2026 Opening Ceremony",
+    "2026-12-11 | https://x.com/IVEstarship/status/2131313113026969892 |  | Twitter | 리즈 | [📸]\n⋆˚₊ 𝑚𝑖𝑑𝑛𝑖𝑔ℎ𝑡 ☽˚.⋆",
+    "2026-12-11 | https://x.com/IVEstarship/status/2131313062942584967 |  | Twitter | 리즈 | [📸]\n⋆꙳•̩̩͙❅̩̩͙‧͙ ‧͙̩̩͙❆ ͙͛ ˚₊⋆\n☕️ᴛᴇᴀ ᴘᴀʀᴛʏ",
     "2026-12-02 | https://x.com/IVEstarship/status/2128101877568975304 |  | Twitter | 아이브 | [📢]\nIVE 2027 SEASON’S GREETINGS\n<Midnight Tea Party>\nCONCEPT PHOTO #2",
     "2026-12-02 | https://x.com/IVEstarship/status/2128059096234692997 |  | Twitter | 아이브 | [📢]\nPUBG의 오리지널 음악 프로젝트 THE SQUAD\n\n첫 번째 아티스트로 참여한 IVE의 'Renegade'\n각종 음원 사이트에서\n지금 바로 만나보세요 🎧",
 
@@ -6930,9 +6934,13 @@ const toSec = (iso) => {
 const SCHEDULE_CATS = ["MAGAZINE", "POP-UP", "AD", "MC", "자체컨텐츠", "Recording"];
 const VIEW_CATS = ["COVER", "Shorts", "Challenge", "IVE"];
 let viewCtxHide = false;
+// VLOG 탭에서는 자체컨텐츠와 겹치는 영상도 조회수 표시
+const inVlogView = () => location.hash === "#list" &&
+    (tabList()[tab] === "VLOG" || TAB_GROUPS.VLOG.includes(tabList()[tab]));
 const hideViews = (v) => viewCtxHide ||
     v.cats.includes("LIVE") ||
-    (v.cats.some((c) => SCHEDULE_CATS.includes(c)) &&
+    (!(inVlogView() && v.cats.some((c) => TAB_GROUPS.VLOG.includes(c))) &&
+        v.cats.some((c) => SCHEDULE_CATS.includes(c)) &&
         !v.cats.some((c) => VIEW_CATS.includes(c)));
 const hideTags = () => location.hash === "#list" &&
     (tabList()[tab] === "SOLO" ||
