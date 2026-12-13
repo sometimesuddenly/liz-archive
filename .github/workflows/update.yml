@@ -1,18 +1,28 @@
 name: update-videos
 
 on:
+  push:
+    paths:
+      - index.html                  # index.html을 올리면 바로 실행
+      - scripts/fetch-videos.mjs
   schedule:
-    - cron: "23 * * * *"     # 1시간마다, 매시 23분 (UTC 기준) - 정각은 몰려서 피함
-  workflow_dispatch:         # Actions 탭에서 수동 실행 가능
+    - cron: "23 * * * *"            # 매시 23분 (GitHub 사정에 따라 늦어질 수 있음)
+  workflow_dispatch:                # Actions 탭에서 수동 실행 가능
 
 permissions:
   contents: write
+
+concurrency:
+  group: update-videos              # 동시에 두 개가 실행되지 않게
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}   # 대기 후 실행돼도 최신 파일 사용
 
       - uses: actions/setup-node@v4
         with:
@@ -32,5 +42,6 @@ jobs:
             echo "변경 없음"
           else
             git commit -m "chore: update videos.json"
+            git pull --rebase       # 그사이 올라간 파일이 있으면 먼저 받기
             git push
           fi
