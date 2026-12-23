@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tangerine Talk</title>
+<style>
+@font-face{font-family:"ChosunGu";src:url("fonts/ChosunGu.woff") format("woff");font-display:swap}
+@font-face{font-family:"MungyeongGamhongApple";src:url("fonts/MungyeongGamhongApple.ttf") format("truetype");font-display:swap}
+:root{--bg:#fffaf1;--panel:#fbeed8;--line:#f0dcbc;--text:#4b3521;--muted:#a58d72;--red:#f08a2c}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font-weight:700;font-family:"ChosunGu",-apple-system,"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px 64px}
+.back{display:inline-block;margin-top:18px;color:var(--muted);font-size:13px;text-decoration:none}
+h1{margin:14px 0 18px;font-family:"MungyeongGamhongApple","ChosunGu",sans-serif;font-weight:400;font-size:28px}
+h1 span{color:var(--red)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;font-size:13px;color:var(--muted)}
+.pill{padding:7px 16px;border-radius:999px;background:var(--red);color:#fff;font-size:13px}
+.pill:disabled{opacity:.5}
+.link{color:var(--red);font-size:12px;padding:4px 6px}
+form{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+input,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:16px;outline:none}
+input:focus,textarea:focus{border-color:var(--red)}
+textarea{min-height:140px;resize:vertical}
+.cms{margin-top:10px;padding:4px 12px 10px;border-radius:12px;background:var(--panel)}
+.cm{padding:8px 0;border-bottom:1px solid var(--line)}
+.cm b{font-size:11.5px}
+.cm b.op{color:var(--red)}
+.cms form{margin:8px 0 0;padding:0;border:0;background:none}
+.cms textarea{min-height:60px}
+.cms .row input{flex:1;min-width:0}
+.cms .pill{white-space:nowrap}
+.row{display:flex;justify-content:flex-end;align-items:center;gap:8px}
+.post{padding:14px 2px;border-bottom:1px solid var(--line)}
+.post h2{margin:0 0 6px;font-size:15px;word-break:break-word}
+.body{white-space:pre-wrap;word-break:break-word;font-size:13.5px;line-height:1.65;font-weight:400}
+.foot{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:11px;color:var(--muted)}
+.foot .act{margin-left:auto}
+#msg{padding:24px 0;text-align:center;color:var(--muted);font-size:13px}
+dialog{width:min(300px,90vw);padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--text)}
+dialog::backdrop{background:rgba(60,45,30,.34)}
+dialog form{margin:0;padding:0;border:0;background:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← TANGERINE BOX</a>
+  <h1><span>Tangerine</span> Talk</h1>
+  <div class="bar">
+    <span id="count"></span>
+    <span><button class="link" id="adminOff" hidden>관리자 모드 끄기</button><button class="pill" id="newBtn">글쓰기</button></span>
+  </div>
+  <form id="form" hidden>
+    <input id="password" type="password" maxlength="30" placeholder="비밀번호 (4자 이상)" autocomplete="new-password">
+    <input id="title" maxlength="60" placeholder="제목" required>
+    <textarea id="text" maxlength="3000" placeholder="내용" required></textarea>
+    <div class="row"><button type="button" class="link" id="cancel">취소</button><button class="pill" id="send">등록</button></div>
+  </form>
+  <div class="cms" id="blocks" hidden></div>
+  <div id="list"></div>
+  <div id="msg">불러오는 중...</div>
+  <div class="row" style="justify-content:center"><button class="link" id="more" hidden>더 보기</button></div>
+</div>
+<dialog id="dlg">
+  <form method="dialog">
+    <div id="dlgTitle"></div>
+    <input id="dlgPw" type="password" autocomplete="off">
+    <div class="row"><button class="link" value="no" formnovalidate>취소</button><button class="pill" value="ok">확인</button></div>
+  </form>
+</dialog>
+<script>
+"use strict";
+// ▼ Apps Script 웹 앱 주소(…/exec)를 따옴표 안에 붙여넣으세요
+const API_URL = "https://script.google.com/macros/s/AKfycbzl7VEsw5rVESDPZQ3HMUi8Kx-is6Bh3kPTJSalIov-V-BK0VL2WF-uZqx1JcMRtUNpeQ/exec";
+
+const $ = (id) => document.getElementById(id);
+let posts = [], shown = 20, editing = null, newId = "", adminPw = "";
+const opened = new Set(), drafts = {}; // 펼친 댓글창, 작성 중인 댓글
+
+const rand = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (n) => (n % 36).toString(36)).join("");
+// 원귤·댓귤 번호를 구분하는 익명 토큰 (이 브라우저에만 저장)
+let token = "";
+try { token = localStorage.getItem("cmToken") || ""; } catch (e) {}
+if (!token) {
+  token = rand() + rand();
+  try { localStorage.setItem("cmToken", token); } catch (e) {}
+}
+
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text; // 글 내용은 HTML로 해석하지 않음
+  return n;
+}
+
+async function api(body) {
+  try {
+    const res = await fetch(API_URL, body
+      ? { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(body) }
+      : undefined);
+    return await res.json();
+  } catch (e) {
+    return { ok: false, error: "연결하지 못했어요. 잠시 후 다시 해주세요" };
+  }
+}
+
+function ask(label) {
+  const d = $("dlg");
+  $("dlgTitle").textContent = label;
+  $("dlgPw").value = "";
+  d.returnValue = "";
+  d.showModal();
+  $("dlgPw").focus();
+  return new Promise((done) => {
+    d.addEventListener("close", () => done(d.returnValue === "ok" ? $("dlgPw").value : null), { once: true });
+  });
+}
+
+function render() {
+  const list = $("list");
+  list.textContent = "";
+  for (const p of posts.slice(0, shown)) {
+    const item = el("article", "post");
+    const foot = el("div", "foot");
+    foot.append(el("span", "", p.name), el("span", "", "· " + p.date + (p.edited ? " (수정됨)" : "")));
+    const act = el("span", "act");
+    const edit = el("button", "link", "수정");
+    edit.onclick = () => openForm(p);
+    const del = el("button", "link", adminPw ? "관리자 삭제" : "삭제");
+    del.onclick = () => remove(p);
+    act.append(edit, del);
+    if (adminPw) act.append(blockButton("post", p.id));
+    foot.append(act);
+    const toggle = el("button", "link", "💬 댓글 " + p.comments.length);
+    toggle.onclick = () => {
+      if (!opened.delete(p.id)) opened.add(p.id);
+      render();
+    };
+    item.append(el("h2", "", p.title), el("div", "body", p.text), foot, toggle);
+    if (opened.has(p.id)) item.append(commentBox(p));
+    list.append(item);
+  }
+  $("count").textContent = "글 " + posts.length + "개";
+  $("msg").textContent = posts.length ? "" : "아직 작성된 글이 없어요 🍊";
+  $("more").hidden = posts.length <= shown;
+  $("adminOff").hidden = !adminPw;
+}
+
+function commentBox(p) {
+  const box = el("div", "cms");
+  const d = drafts[p.id] = drafts[p.id] || { text: "", pw: "", id: rand(), editing: null };
+  for (const c of p.comments) {
+    const row = el("div", "cm");
+    const foot = el("div", "foot");
+    foot.append(el("span", "", c.date + (c.edited ? " (수정됨)" : "")));
+    const act = el("span", "act");
+    const edit = el("button", "link", "수정");
+    edit.onclick = () => {
+      Object.assign(d, { editing: c.id, text: c.text, pw: "" });
+      render();
+    };
+    const del = el("button", "link", adminPw ? "관리자 삭제" : "삭제");
+    del.onclick = () => removeComment(p, c);
+    act.append(edit, del);
+    if (adminPw) act.append(blockButton("comment", c.id));
+    foot.append(act);
+    row.append(el("b", c.name === "원귤" ? "op" : "", c.name), el("div", "body", c.text), foot);
+    box.append(row);
+  }
+
+  const form = el("form");
+  const text = el("textarea");
+  Object.assign(text, { maxLength: 1000, placeholder: "댓글", value: d.text, required: true });
+  text.oninput = () => { d.text = text.value; };
+  const row = el("div", "row");
+  const pw = el("input");
+  Object.assign(pw, { type: "password", maxLength: 30, value: d.pw, autocomplete: "new-password",
+    placeholder: d.editing ? "작성할 때 쓴 비밀번호" : "비밀번호 (4자 이상)" });
+  pw.oninput = () => { d.pw = pw.value; };
+  const send = el("button", "pill", d.editing ? "수정 완료" : "등록");
+  row.append(pw);
+  if (d.editing) {
+    const cancel = el("button", "link", "취소");
+    cancel.type = "button";
+    cancel.onclick = () => { delete drafts[p.id]; render(); };
+    row.append(cancel);
+  }
+  row.append(send);
+  form.append(text, row);
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    if (d.pw.length < 4) return alert("비밀번호를 4자 이상 입력해 주세요");
+    send.disabled = true;
+    const r = await api({
+      action: d.editing ? "commentEdit" : "commentAdd",
+      id: d.editing || d.id,
+      postId: p.id,
+      text: d.text,
+      password: d.pw,
+      token: token,
+    });
+    send.disabled = false;
+    if (!r.ok) return alert(r.error);
+    delete drafts[p.id];
+    await load();
+  };
+  box.append(form);
+  return box;
+}
+
+async function removeComment(p, c) {
+  let body = { action: "commentDelete", id: c.id };
+  if (adminPw) {
+    if (!confirm("관리자 권한으로 이 댓글을 삭제할까요?")) return;
+    body.admin = adminPw;
+  } else {
+    body.password = await ask("삭제하려면 비밀번호를 입력하세요");
+    if (body.password === null) return;
+  }
+  const r = await api(body);
+  if (!r.ok) return alert(r.error);
+  if (drafts[p.id] && drafts[p.id].editing === c.id) delete drafts[p.id];
+  await load();
+}
+
+function blockButton(kind, id) {
+  const b = el("button", "link", "차단");
+  b.onclick = async () => {
+    if (!confirm("이 작성자를 차단할까요? (글은 따로 삭제해야 해요)")) return;
+    const r = await api({ action: "block", kind: kind, id: id, admin: adminPw });
+    if (!r.ok) return alert(r.error);
+    alert("차단했어요");
+    loadBlocks();
+  };
+  return b;
+}
+
+// 관리자 모드에서만 보이는 차단 목록
+async function loadBlocks() {
+  const box = $("blocks");
+  box.textContent = "";
+  box.hidden = true;
+  if (!adminPw) return;
+  const r = await api({ action: "blocks", admin: adminPw });
+  if (!r.ok || !adminPw) return;
+  box.textContent = "";
+  box.hidden = false;
+  box.append(el("b", "", "차단 목록 " + r.blocks.length + "명"));
+  for (const x of r.blocks) {
+    const row = el("div", "foot");
+    const off = el("button", "link act", "차단 해제");
+    off.onclick = async () => {
+      const res = await api({ action: "unblock", dev: x.dev, admin: adminPw });
+      if (!res.ok) return alert(res.error);
+      loadBlocks();
+    };
+    row.append(el("span", "", x.date + " · " + x.memo), off);
+    box.append(row);
+  }
+}
+
+async function load() {
+  if (!API_URL) {
+    $("msg").textContent = "설정이 필요해요: community.html의 API_URL에 웹 앱 주소를 넣어주세요";
+    $("newBtn").disabled = true;
+    return;
+  }
+  const r = await api();
+  if (!r.ok) {
+    $("msg").textContent = r.error;
+    return;
+  }
+  posts = r.posts;
+  render();
+}
+
+function openForm(p) {
+  editing = p || null;
+  newId = rand();
+  $("title").value = p ? p.title : "";
+  $("text").value = p ? p.text : "";
+  $("password").value = "";
+  $("password").placeholder = p ? "작성할 때 쓴 비밀번호" : "비밀번호 (4자 이상)";
+  $("send").textContent = p ? "수정 완료" : "등록";
+  $("form").hidden = false;
+  $("form").scrollIntoView({ behavior: "smooth" });
+  $("title").focus({ preventScroll: true });
+}
+
+async function remove(p) {
+  let body;
+  if (adminPw) {
+    if (!confirm("관리자 권한으로 이 글을 삭제할까요?")) return;
+    body = { action: "delete", id: p.id, admin: adminPw };
+  } else {
+    const pw = await ask("삭제하려면 비밀번호를 입력하세요");
+    if (pw === null) return;
+    body = { action: "delete", id: p.id, password: pw };
+  }
+  const r = await api(body);
+  if (!r.ok) return alert(r.error);
+  if (editing && editing.id === p.id) $("form").hidden = true;
+  await load();
+}
+
+$("form").onsubmit = async (e) => {
+  e.preventDefault();
+  const pw = $("password").value;
+  if (pw.length < 4) return alert("비밀번호를 4자 이상 입력해 주세요");
+  $("send").disabled = true;
+  const r = await api({
+    action: editing ? "edit" : "add",
+    id: editing ? editing.id : newId,
+    token: token,
+    title: $("title").value,
+    text: $("text").value,
+    password: pw,
+  });
+  $("send").disabled = false;
+  if (!r.ok) return alert(r.error); // 실패하면 작성 중인 글은 그대로 남음
+  $("form").hidden = true;
+  await load();
+};
+
+$("newBtn").onclick = () => openForm();
+$("cancel").onclick = () => { $("form").hidden = true; };
+$("more").onclick = () => { shown += 20; render(); };
+$("adminOff").onclick = () => { adminPw = ""; history.replaceState(null, "", location.pathname); render(); loadBlocks(); };
+
+// 주소 끝에 #admin 을 붙이면 관리자 로그인
+async function adminCheck() {
+  if (location.hash !== "#admin" || !API_URL) return;
+  const pw = await ask("관리자 비밀번호");
+  if (!pw) return;
+  const r = await api({ action: "admin", password: pw });
+  if (!r.ok) return alert(r.error);
+  adminPw = pw;
+  render();
+  loadBlocks();
+}
+window.addEventListener("hashchange", adminCheck);
+
+load().then(adminCheck);
+</script>
+</body>
+</html>
