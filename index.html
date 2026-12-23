@@ -2028,6 +2028,10 @@ background: #fff;
 
 /* 점검 중에는 상태/오류 문구 숨김 */
 #status{display:none !important}
+
+/* 커뮤니티 버튼 */
+.gb-btn.cm{right:54px}
+@media (min-width:601px){.gb-btn.cm{right:70px}}
 </style>
     <link rel="preconnect" href="https://www.instagram.com" />
     <link rel="preconnect" href="https://static.cdninstagram.com" crossorigin />
@@ -2055,6 +2059,12 @@ background: #fff;
           <path d="M3.5 7l8.5 6.5L20.5 7" />
         </svg>
       </button>
+      <a class="gb-btn cm" href="community.html" aria-label="Tangerine Talk" title="Tangerine Talk">
+        <svg viewBox="-4 -4 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 5h16v11H10l-5 4v-4H4z" />
+          <path d="M8 9h8M8 12h5" />
+        </svg>
+      </a>
       <button class="gb-btn bell" id="bellBtn" aria-label="알림" title="알림">
         <svg
           viewBox="-7.5 -6.75 39 39"
